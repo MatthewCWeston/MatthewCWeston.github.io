@@ -138,8 +138,10 @@ export class Ship {
       auv = getRaycasts(this.pos, this.ang);
     } else {
       p = egoPt(this.pos, ego);
+      // Facing unit vector in the observer's frame, relative to the line of
+      // sight to the observer (rllib_sw 9dcd2bc; the PFSP model is trained on this).
       const angToObs = Math.atan2(p[0], p[1]) * 180 / Math.PI;
-      auv = rotatePt(this.angUV, -angToObs);
+      auv = rotatePt(this.angUV, -ego.ang - angToObs);
     }
     const v = rotatePt(this.vel, -ego.ang);
 
