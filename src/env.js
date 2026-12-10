@@ -1,8 +1,8 @@
 import {
-  WRAP_BOUND, NUM_MISSILES, DEFAULT_MAX_TIME, PLAYER_SIZE, STAR_SIZE,
+  WRAP_BOUND, MAX_ACTIVE_MISSILES, DEFAULT_MAX_TIME, PLAYER_SIZE, STAR_SIZE,
   GRAV_CONST,
 } from './constants.js';
-import { encodeRepeated } from './math.js';
+import { encodeMasked } from './math.js';
 import { Ship } from './ship.js';
 import { Missile } from './missile.js';
 
@@ -230,13 +230,16 @@ export class SpaceWarEnv {
     const friendly = this.missiles[playerIdx]      .map(mm => mm.getObs(ego));
     const hostile  = this.missiles[(playerIdx + 1) % 2].map(mm => mm.getObs(ego));
     const childDim = Missile.REPR_SIZE + Missile.AUG_DIM;
-    const fEnc = encodeRepeated(friendly, NUM_MISSILES, childDim);
-    const hEnc = encodeRepeated(hostile,  NUM_MISSILES, childDim);
+    const M  = MAX_ACTIVE_MISSILES;
+    const mf = encodeMasked(friendly, M, childDim);
+    const mh = encodeMasked(hostile,  M, childDim);
     return {
-      self:              new ort.Tensor('float32', ego.getObs(ego, true),  [1, 16]),
-      opponent:          new ort.Tensor('float32', opp.getObs(ego, false), [1, 22]),
-      missiles_friendly: new ort.Tensor('float32', fEnc, [1, fEnc.length]),
-      missiles_hostile:  new ort.Tensor('float32', hEnc, [1, hEnc.length]),
+      self_obs: new ort.Tensor('float32', ego.getObs(ego, true),  [1, 16]),
+      opp_obs:  new ort.Tensor('float32', opp.getObs(ego, false), [1, 22]),
+      mf_obs:   new ort.Tensor('float32', mf.obs,  [1, M, childDim]),
+      mf_mask:  new ort.Tensor('float32', mf.mask, [1, M]),
+      mh_obs:   new ort.Tensor('float32', mh.obs,  [1, M, childDim]),
+      mh_mask:  new ort.Tensor('float32', mh.mask, [1, M]),
     };
   }
 }

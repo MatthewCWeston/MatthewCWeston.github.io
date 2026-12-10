@@ -68,17 +68,17 @@ export function norm(a)   { return Math.hypot(a[0], a[1]); }
 export function clip01(x) { return x > 1 ? 1 : x < -1 ? -1 : x; }
 
 /**
- * Mirrors classes/repeated_space.py RepeatedCustom.encode_obs.
- *   layout: [ mask(maxLen) | obs0(childDim) | obs1(childDim) | … | zeros ]
+ * Fixed-size missile buffer for the model: the first `maxLen` items (in list
+ * order, as CarbonOnnxPlayer takes them) packed into `obs`, with mask = 1 for
+ * filled slots and zeros elsewhere.
  */
-export function encodeRepeated(items, maxLen, childDim) {
-  const out = new Float32Array(maxLen + maxLen * childDim);
+export function encodeMasked(items, maxLen, childDim) {
+  const obs  = new Float32Array(maxLen * childDim);
+  const mask = new Float32Array(maxLen);
   const lim = Math.min(items.length, maxLen);
   for (let i = 0; i < lim; i++) {
-    out[i] = 1.0;
-    const off = maxLen + i * childDim;
-    const o = items[i];
-    for (let j = 0; j < childDim; j++) out[off + j] = o[j];
+    mask[i] = 1.0;
+    obs.set(items[i].subarray(0, childDim), i * childDim);
   }
-  return out;
+  return { obs, mask };
 }

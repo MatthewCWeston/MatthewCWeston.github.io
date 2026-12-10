@@ -23,7 +23,12 @@ export const HYPERSPACE_REENTRY  = 96;
 export const S_HSPACE_MAXSPEED   = (1 / 131072) * 256 * WRAP_BOUND * 2;
 
 // MultiDiscrete order in SW_1v1_env.py: [thrust, turn, shoot, hyperspace].
+// The policy outputs one joint logit per combination (2·3·2·2 = 24).
 export const ACTION_NVEC = [2, 3, 2, 2];
+
+// Missile slots per side in the model's input.  With a 96-tick missile life
+// and one shot per 17 ticks, a ship has at most ceil(96 / 17) = 6 alive.
+export const MAX_ACTIVE_MISSILES = 6;
 
 // Rendering — internal canvas resolution.  Display size is CSS-driven.
 export const RENDER_DIM   = 750;

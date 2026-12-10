@@ -1,21 +1,26 @@
 import { ACTION_NVEC } from './constants.js';
 
-/** Gumbel-max sampling: equivalent to softmax sampling on each MultiDiscrete
- *  slice.  The policy is PPO-trained against this distribution, so argmax
- *  decoding would just produce a stale degenerate behavior — always sample. */
-export function perAxisSample(logits, nvec) {
-  const out = [];
-  let p = 0;
-  for (const n of nvec) {
-    let bi = 0, bv = -Infinity;
-    for (let i = 0; i < n; i++) {
-      const u = Math.random();
-      const g = -Math.log(-Math.log(u + 1e-20) + 1e-20);
-      const s = logits[p + i] + g;
-      if (s > bv) { bv = s; bi = i; }
-    }
-    out.push(bi);
-    p += n;
+/** Gumbel-max sampling: equivalent to sampling from softmax(logits).  The
+ *  policy is PPO-trained against this distribution, so argmax decoding would
+ *  just produce a stale degenerate behavior — always sample. */
+export function sampleCategorical(logits) {
+  let bi = 0, bv = -Infinity;
+  for (let i = 0; i < logits.length; i++) {
+    const u = Math.random();
+    const g = -Math.log(-Math.log(u + 1e-20) + 1e-20);
+    const s = logits[i] + g;
+    if (s > bv) { bv = s; bi = i; }
+  }
+  return bi;
+}
+
+/** Joint index → MultiDiscrete action (row-major over ACTION_NVEC), e.g.
+ *  [2, 3, 2, 2]: idx → [idx/12 | 0, (idx/4 | 0) % 3, (idx/2 | 0) % 2, idx % 2]. */
+export function decodeJoint(idx, nvec) {
+  const out = new Array(nvec.length);
+  for (let k = nvec.length - 1; k >= 0; k--) {
+    out[k] = idx % nvec[k];
+    idx = Math.floor(idx / nvec[k]);
   }
   return out;
 }
@@ -39,7 +44,7 @@ export class AIPlayer {
   async getAction(env, playerIdx) {
     const feeds = env.getFeeds(playerIdx, this.ort);
     const out = await this.session.run(feeds);
-    const logits = out.logits.data;       // length = sum(ACTION_NVEC) = 9
-    return perAxisSample(logits, ACTION_NVEC);
+    const logits = out.logits.data;       // one per joint action: 2·3·2·2 = 24
+    return decodeJoint(sampleCategorical(logits), ACTION_NVEC);
   }
 }

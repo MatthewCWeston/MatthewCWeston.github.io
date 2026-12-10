@@ -50,15 +50,16 @@ function applyMode(mode) {
   } else if (mode === 'hvc') {
     hint.classList.remove('hidden');
     hint.innerHTML =
-      '<span class="kh-p1">P1</span> ' +
-      '<kbd>↑</kbd> thrust &nbsp; <kbd>← →</kbd> turn &nbsp; ' +
-      '<kbd>↓</kbd> shoot &nbsp; <kbd>Space</kbd> warp';
+      '<span class="kh-item"><span class="kh-p1">P1</span></span> ' +
+      '<span class="kh-item"><kbd>↑</kbd> thrust</span> ' +
+      '<span class="kh-item"><kbd>← →</kbd> turn</span> ' +
+      '<span class="kh-item"><kbd>↓</kbd> shoot</span> ' +
+      '<span class="kh-item"><kbd>Space</kbd> warp</span>';
   } else {  // hotseat
     hint.classList.remove('hidden');
     hint.innerHTML =
-      '<span class="kh-p1">P1</span> <kbd>↑↓ ← →</kbd> <kbd>Space</kbd>' +
-      ' &nbsp;·&nbsp; ' +
-      '<span class="kh-p2">P2</span> <kbd>WASD</kbd> <kbd>Q</kbd>';
+      '<span class="kh-item"><span class="kh-p1">P1</span> <kbd>↑↓ ← →</kbd> <kbd>Space</kbd></span> ' +
+      '<span class="kh-item"><span class="kh-p2">P2</span> <kbd>WASD</kbd> <kbd>Q</kbd></span>';
   }
 }
 applyMode('cvc');
